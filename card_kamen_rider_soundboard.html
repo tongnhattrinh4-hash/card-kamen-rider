@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Card Kamen Rider - Soundboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Orbitron', 'Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07090f;
+            background-image:
+                radial-gradient(circle at 15% 10%, rgba(236, 72, 153, 0.12), transparent 35%),
+                radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.12), transparent 35%),
+                radial-gradient(circle at 50% 90%, rgba(139, 92, 246, 0.10), transparent 40%);
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(-100%); opacity: 0; }
+            50% { opacity: 0.7; }
+            100% { transform: translateY(200%); opacity: 0; }
+        }
+        .card-playing .scan-effect {
+            animation: scanline 1.1s linear infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: -6px -4px 18px var(--glow-color, #22d3ee), 0 0 18px var(--glow-color-2, var(--glow-color, #22d3ee)), 6px 4px 18px var(--glow-color-3, var(--glow-color-2, var(--glow-color, #22d3ee))); }
+            50% { box-shadow: -10px -6px 32px var(--glow-color, #22d3ee), 0 0 32px var(--glow-color-2, var(--glow-color, #22d3ee)), 10px 6px 32px var(--glow-color-3, var(--glow-color-2, var(--glow-color, #22d3ee))); }
+        }
+        .card-playing {
+            animation: pulseGlow 0.9s ease-in-out infinite;
+            transform: translateY(-6px) scale(1.06);
+            border-color: var(--glow-color, #22d3ee) !important;
+            z-index: 20;
+            position: relative;
+        }
+        .card-dimmed {
+            opacity: 0.25;
+            filter: blur(2px) grayscale(0.45);
+            transform: scale(0.95);
+        }
+
+        @keyframes waveBar {
+            0%, 100% { height: 22%; }
+            50% { height: 100%; }
+        }
+        .eq-bar {
+            animation: waveBar 0.55s ease-in-out infinite;
+        }
+        .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+        .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+        .eq-bar:nth-child(4) { animation-delay: 0.45s; }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+        ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.4); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.7); }
+        .card-sort-selected { border-color: #22d3ee !important; box-shadow: 0 0 18px rgba(34, 211, 238, 0.45); }
+        .folder-drop-active { border-color: #22d3ee !important; background-color: rgba(8, 145, 178, 0.25) !important; }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-pink-500/30 selection:text-pink-200 pb-36">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#07090f]/80 border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div>
+                    <h1 class="font-display text-lg sm:text-xl font-black tracking-wider bg-gradient-to-r from-pink-400 via-purple-300 to-cyan-400 bg-clip-text text-transparent">
+                        CARD KAMEN RIDER
+                    </h1>
+                    <p class="text-[11px] text-slate-400 -mt-0.5 flex items-center gap-1.5">
+                        Soundboard &bull; Henshin &amp; Standby
+                        <span id="roleBadge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">USER</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="openCloudModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-semibold transition">
+                    <i data-lucide="package-plus" class="w-4 h-4"></i>
+                    <span>Cập nhật</span>
+                </button>
+                <button id="addCardBtn" onclick="openAddCardModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-cyan-600 hover:from-pink-500 hover:to-cyan-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-pink-500/20 transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Thêm Thẻ Rider</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex p-1 rounded-2xl bg-slate-900/90 border border-white/10">
+                <button id="tabHenshinBtn" onclick="switchMode('henshin')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-gradient-to-r from-pink-600 to-purple-600 text-white shadow">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>Trang Henshin</span>
+                </button>
+                <button id="tabWaitBtn" onclick="switchMode('wait')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 text-slate-400 hover:text-white">
+                    <i data-lucide="disc-3" class="w-4 h-4"></i>
+                    <span>Thư mục Âm Chờ</span>
+                </button>
+            </div>
+
+            <div id="modeInfoBadge" class="text-xs text-slate-400 flex items-center gap-1.5">
+                <i data-lucide="info" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span>Đang xem: <strong class="text-pink-300">Âm thanh Henshin</strong></span>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/50 border border-white/10 rounded-2xl p-3">
+            <div id="seriesFilterBar" class="flex items-center gap-2.5 flex-1 min-w-[200px]"></div>
+            <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                <button id="lockFolderBtn" onclick="toggleFolderLock()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold transition" title="Khóa thứ tự thẻ trong thư mục hiện tại">
+                    <i data-lucide="unlock" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span id="lockFolderLabel">Khóa thư mục</span>
+                </button>
+                <button id="sortRiderCardsBtn" onclick="toggleSortOrderMode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold transition">
+                    <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 text-purple-400"></i>
+                    <span id="sortRiderCardsLabel">Sắp xếp thẻ Rider</span>
+                </button>
+                <button id="manageSeriesBtn" onclick="openSeriesModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-300 text-xs font-semibold transition">
+                    <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+                    <span>+ Thêm Series</span>
+                </button>
+                <!-- Nút Chọn gửi trực tiếp bên ngoài (chỉ Admin thấy) -->
+                <button id="adminToggleSelectBtn" onclick="toggleSelectExportMode()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-500/50 text-fuchsia-300 text-xs font-bold transition">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                    <span id="adminToggleSelectLabel">Chọn gửi</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Thanh công cụ Chọn gửi trực tiếp bên ngoài (chỉ hiện khi Admin bật chế độ Chọn gửi) -->
+        <div id="inlineSelectExportBar" class="hidden flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-fuchsia-950/40 border border-fuchsia-500/50 shadow-lg shadow-fuchsia-500/10">
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-fuchsia-500/25 text-fuchsia-200 text-xs font-bold">
+                    <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+                    Đã chọn: <span id="inlineSelectedCount">0</span> thẻ
+                </span>
+                <button type="button" onclick="selectAllInCurrentFolder(true)" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-300 text-xs font-semibold transition">
+                    Chọn hết thư mục này
+                </button>
+                <button type="button" onclick="clearAllSelectedCards()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold transition">
+                    Bỏ chọn tất cả
+                </button>
+                <span class="text-[11px] text-slate-400 hidden sm:inline">Bấm trực tiếp vào từng thẻ (có thể đổi thư mục Series để chọn thêm).</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="toggleSelectExportMode(false)" class="px-3 py-1.5 rounded-xl border border-slate-600 text-slate-300 hover:bg-slate-800 text-xs font-semibold transition">
+                    Hủy
+                </button>
+                <button type="button" onclick="exportSelectedCardsFile()" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:from-fuchsia-500 hover:to-pink-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-fuchsia-500/20">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    Xuất gửi (.json)
+                </button>
+            </div>
+        </div>
+
+        <!-- Thanh xác nhận thứ tự khi bấm Sắp xếp thẻ Rider -->
+        <div id="sortOrderBar" class="hidden flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-cyan-950/40 border border-cyan-500/50 shadow-lg shadow-cyan-500/10">
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/25 text-cyan-200 text-xs font-bold">
+                    <i data-lucide="list-ordered" class="w-3.5 h-3.5"></i>
+                    Đã đánh số: <span id="sortOrderCount">0</span> thẻ
+                </span>
+                <button type="button" onclick="resetSortOrderQueue()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold transition">
+                    Chọn lại từ đầu
+                </button>
+                <span class="text-[11px] text-slate-400 hidden sm:inline">Bấm thẻ nào trước thì thẻ đó đứng trước (bấm lại thẻ đã chọn để bỏ).</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="toggleSortOrderMode(false)" class="px-3 py-1.5 rounded-xl border border-slate-600 text-slate-300 hover:bg-slate-800 text-xs font-semibold transition">
+                    Hủy
+                </button>
+                <button type="button" onclick="confirmSortOrder()" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-cyan-500/20">
+                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                    Xác nhận thứ tự
+                </button>
+            </div>
+        </div>
+
+        <div id="cardsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5"></div>
+
+        <div id="emptyState" class="hidden text-center py-16 px-4 rounded-2xl border border-dashed border-slate-700 bg-slate-900/30">
+            <div class="w-16 h-16 rounded-2xl bg-slate-800 flex items-center justify-center mx-auto mb-4 text-slate-500">
+                <i data-lucide="layers" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-1">Chưa có thẻ Kamen Rider nào</h3>
+            <p class="text-sm text-slate-400 mb-4">Hãy thêm thẻ mới hoặc nạp file cập nhật <code>update.json</code>.</p>
+        </div>
+    </main>
+
+    <!-- Thanh phát BGM cố định phía dưới -->
+    <div class="fixed bottom-0 left-0 right-0 z-40 bg-[#0b0f1c]/95 backdrop-blur-xl border-t border-cyan-500/30 shadow-[0_-10px_30px_rgba(0,0,0,0.6)]">
+        <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center gap-3">
+            <button id="bgmSettingsBtn" onclick="openBgmModal()" title="Cài đặt BGM (Admin / VIP)" class="p-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 transition shrink-0">
+                <i data-lucide="settings" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+                <div class="relative flex-1 min-w-0 max-w-sm">
+                    <select id="bgmSelect" onchange="onBgmSelectChange(this.value)" class="w-full appearance-none pl-3.5 pr-9 py-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-cyan-500/60 focus:border-cyan-400 focus:outline-none text-xs sm:text-sm font-semibold text-white cursor-pointer truncate transition"></select>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"></i>
+                </div>
+                <button id="bgmTogglePlayBtn" onclick="toggleSelectedBgm()" class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 shrink-0 shadow-lg shadow-cyan-500/20">
+                    <i data-lucide="play" class="w-4 h-4"></i>
+                    <span>Phát</span>
+                </button>
+            </div>
+
+            <div class="hidden sm:flex items-center gap-2 shrink-0 pl-2 border-l border-white/10">
+                <button id="bgmMuteBtn" onclick="toggleBgmMute()" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">
+                    <i data-lucide="volume-2" class="w-4 h-4"></i>
+                </button>
+                <input id="bgmVolumeSlider" type="range" min="0" max="1" step="0.05" value="0.5" oninput="setBgmVolume(this.value)" class="w-20 accent-cyan-400 cursor-pointer">
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Cập Nhật Bằng File -->
+    <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl bg-[#111625] border border-emerald-500/40 shadow-2xl shadow-emerald-500/10 overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-slate-900/60 shrink-0">
+                <h2 class="font-display text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="package-plus" class="w-5 h-5 text-emerald-400"></i>
+                    Cập Nhật Dữ Liệu (File)
+                </h2>
+                <button onclick="closeCloudModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 overflow-y-auto flex-1">
+                <div class="p-4 rounded-xl bg-slate-900/80 border border-emerald-500/30 space-y-3">
+                    <h3 class="text-sm font-bold text-emerald-300 flex items-center gap-2">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        Nạp bản cập nhật (update.json)
+                    </h3>
+                    <p class="text-xs text-slate-400">Chỉ tự động thêm những <strong>Series, Thẻ Rider và BGM chưa có</strong>, không ghi đè hay nhân đôi thẻ/BGM cũ.</p>
+                    <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importUpdateJsonFile(event)">
+                    <button onclick="document.getElementById('importJsonInput').click()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition flex items-center justify-center gap-2">
+                        <i data-lucide="file-up" class="w-4 h-4"></i>
+                        Chọn file update.json
+                    </button>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-900/80 border border-amber-500/30 space-y-3">
+                    <h3 class="text-sm font-bold text-amber-300 flex items-center gap-2">
+                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                        Mở khóa Admin / Gói VIP
+                    </h3>
+                    <p id="authStatusText" class="text-xs text-slate-400">Hiện tại: <strong class="text-white">Người dùng thường</strong> (chỉ xem &amp; tải âm thanh).</p>
+                    <div class="p-2.5 rounded-xl bg-slate-950/80 border border-white/10 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Mã thiết bị của bạn (gửi cho Admin để mua VIP)</div>
+                            <div id="deviceIdDisplay" class="font-mono text-sm font-bold text-cyan-300 tracking-wider truncate">KRN-XXXX-XXXX</div>
+                        </div>
+                        <button type="button" onclick="copyDeviceId()" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-bold shrink-0 transition">
+                            Copy
+                        </button>
+                    </div>
+                    <div class="flex gap-2">
+                        <input id="pinInput" type="text" placeholder="Nhập Mã kích hoạt VIP hoặc mật khẩu Admin..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400">
+                        <button onclick="unlockRole()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition">Mở</button>
+                    </div>
+                </div>
+
+                <!-- Khu vực chỉ dành riêng cho Admin -->
+                <div id="adminExportSection" class="hidden p-4 rounded-xl bg-slate-900/80 border border-cyan-500/30 space-y-4">
+                    <div class="space-y-2.5">
+                        <h3 class="text-sm font-bold text-cyan-300 flex items-center gap-2">
+                            <i data-lucide="shield-check" class="w-4 h-4"></i>
+                            Admin: Tạo Mã Kích Hoạt VIP (Khóa theo máy)
+                        </h3>
+                        <p class="text-xs text-slate-400">Dán <strong>Mã thiết bị</strong> khách gửi vào ô dưới để tạo Key VIP chỉ dùng được trên đúng máy đó.</p>
+                        <div class="flex gap-2">
+                            <input id="adminTargetDeviceInput" type="text" placeholder="vd: KRN-8A4F-210C" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white uppercase focus:outline-none focus:border-purple-400">
+                            <button type="button" onclick="generateVipKeyForCustomer()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold transition shrink-0">Tạo Key</button>
+                        </div>
+                        <div id="generatedVipKeyBox" class="hidden p-2.5 rounded-xl bg-slate-950 border border-purple-500/40 flex items-center justify-between gap-2">
+                            <span id="generatedVipKeyText" class="font-mono text-sm font-bold text-purple-300 tracking-wider truncate"></span>
+                            <button type="button" onclick="copyGeneratedVipKey()" class="px-3 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-200 text-xs font-bold shrink-0 transition">Copy Key</button>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-white/10 pt-4 space-y-2">
+                        <h3 class="text-sm font-bold text-cyan-300 flex items-center gap-2">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            Admin: Xuất toàn bộ update.json
+                        </h3>
+                        <p class="text-xs text-slate-400">Xuất tất cả Series, Thẻ Rider và BGM hiện tại ra file <code>update.json</code>.</p>
+                        <button onclick="exportUpdateJsonFile()" class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-bold transition flex items-center justify-center gap-2">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            Admin: Xuất toàn bộ update.json
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Cài Đặt BGM -->
+    <div id="bgmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl bg-[#111625] border border-cyan-500/40 shadow-2xl shadow-cyan-500/15 overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-slate-900/60 shrink-0">
+                <h2 class="font-display text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="music-4" class="w-5 h-5 text-cyan-400"></i>
+                    Cài Đặt Nhạc Nền (BGM)
+                </h2>
+                <button onclick="closeBgmModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-5 overflow-y-auto flex-1">
+                <form id="bgmForm" class="p-4 rounded-xl bg-slate-900/70 border border-white/10 space-y-3">
+                    <h3 class="text-sm font-bold text-cyan-300">Thêm BGM mới</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input id="bgmNameInput" type="text" required placeholder="Tên BGM (vd: Climax Jump)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
+                        <div class="flex items-center gap-2">
+                            <input id="bgmColorInput" type="color" value="#22d3ee" class="w-10 h-9 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer">
+                            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                                <input id="bgmLoopInput" type="checkbox" checked class="accent-cyan-400">
+                                Lặp lại (Loop)
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Chọn file âm thanh (.mp3, .wav, .ogg)</label>
+                        <input id="bgmFileInput" type="file" accept="audio/*" required class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-cyan-600 file:text-white file:font-semibold hover:file:bg-cyan-500">
+                    </div>
+                    <button type="submit" class="w-full py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-bold transition">
+                        + Thêm vào danh sách BGM
+                    </button>
+                </form>
+
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Danh sách BGM hiện có</h3>
+                    <div id="bgmSettingsList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Thêm / Chỉnh Sửa Thẻ Rider -->
+    <div id="cardModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl bg-[#111625] border border-cyan-500/40 shadow-2xl shadow-cyan-500/10 overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-slate-900/60 shrink-0">
+                <h2 id="modalTitle" class="font-display text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-pink-400"></i>
+                    Thêm Thẻ Kamen Rider Mới
+                </h2>
+                <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="cardForm" class="p-5 space-y-4 overflow-y-auto flex-1">
+                <input type="hidden" id="editCardId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Tên Rider *</label>
+                        <input id="cardName" type="text" required placeholder="vd: Kamen Rider Decade" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Phụ đề / Form</label>
+                        <input id="cardFormName" type="text" placeholder="vd: Neo Decadriver" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-amber-300 mb-1">Loại thẻ *</label>
+                        <select id="cardType" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400">
+                            <option value="Kamen Rider">Kamen Rider</option>
+                            <option value="Form Ride">Form Ride</option>
+                            <option value="Attack Ride">Attack Ride</option>
+                            <option value="Final Form Ride">Final Form Ride</option>
+                            <option value="Final Attack">Final Attack</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-fuchsia-300 mb-1">Mã số thẻ (dành cho Decade 8.0)</label>
+                        <input id="cardCode" type="text" placeholder="vd: 2502 (để trống nếu không dùng)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-fuchsia-400">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Series Phim</label>
+                        <select id="cardSeries" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Phối 3 màu viền Neon (Màu 1, 2 &amp; 3)</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <input id="cardColor" type="color" value="#ec4899" title="Màu viền 1" class="w-full h-9 rounded-xl bg-slate-950 border border-slate-700 cursor-pointer">
+                            <input id="cardColor2" type="color" value="#06b6d4" title="Màu viền 2" class="w-full h-9 rounded-xl bg-slate-950 border border-slate-700 cursor-pointer">
+                            <input id="cardColor3" type="color" value="#a855f7" title="Màu viền 3" class="w-full h-9 rounded-xl bg-slate-950 border border-slate-700 cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Hình ảnh Rider (tải file hoặc dán URL)</label>
+                    <input id="cardImageUrl" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white mb-2 focus:outline-none focus:border-cyan-400">
+                    <input id="cardImageFile" type="file" accept="image/*" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-pink-600 file:text-white file:font-semibold hover:file:bg-pink-500">
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-900/70 border border-white/10 space-y-4">
+                    <!-- Ô 1: Âm thanh Henshin (Rider) -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-semibold text-pink-300">File âm thanh Henshin (.mp3, .wav, .ogg)</label>
+                        <div id="henshinFolderDropZone"
+                             class="p-2.5 rounded-xl border border-dashed border-pink-500/50 bg-pink-950/20 hover:bg-pink-950/35 text-center transition cursor-pointer">
+                            <input id="henshinFolderInput" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac,.wma,.opus,.webm" class="hidden" onchange="handleSpecificAudioSelect(event, 'henshin')">
+                            <div class="flex flex-col items-center gap-0.5 pointer-events-none">
+                                <i data-lucide="upload-cloud" class="w-4 h-4 text-pink-400"></i>
+                                <div class="text-[11px] font-bold text-pink-300">Kéo tệp âm thanh Henshin vào đây (hoặc bấm chọn)</div>
+                                <div class="text-[10px] text-slate-400">Hỗ trợ .mp3, .wav, .ogg, .m4a, .flac...</div>
+                            </div>
+                            <div id="henshinFolderStatus" class="hidden mt-1.5 text-[11px] font-semibold px-2 py-1 rounded-lg"></div>
+                        </div>
+                        <input id="cardAudioFile" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac,.wma,.opus,.webm" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-pink-600 file:text-white file:font-semibold hover:file:bg-pink-500">
+                        <div id="matchedHenshinLabel" class="hidden text-[11px] text-emerald-400"></div>
+                    </div>
+
+                    <div class="border-t border-white/10"></div>
+
+                    <!-- Ô 2: Âm chờ Rider (Standby) -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-semibold text-cyan-300">File âm chờ Rider - Standby (.mp3, .wav, .ogg)</label>
+                        <div id="waitFolderDropZone"
+                             class="p-2.5 rounded-xl border border-dashed border-cyan-500/50 bg-cyan-950/20 hover:bg-cyan-950/35 text-center transition cursor-pointer">
+                            <input id="waitFolderInput" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac,.wma,.opus,.webm" class="hidden" onchange="handleSpecificAudioSelect(event, 'wait')">
+                            <div class="flex flex-col items-center gap-0.5 pointer-events-none">
+                                <i data-lucide="upload-cloud" class="w-4 h-4 text-cyan-400"></i>
+                                <div class="text-[11px] font-bold text-cyan-300">Kéo tệp âm thanh chờ (Standby) vào đây (hoặc bấm chọn)</div>
+                                <div class="text-[10px] text-slate-400">Hỗ trợ .mp3, .wav, .ogg, .m4a, .flac...</div>
+                            </div>
+                            <div id="waitFolderStatus" class="hidden mt-1.5 text-[11px] font-semibold px-2 py-1 rounded-lg"></div>
+                        </div>
+                        <input id="cardWaitAudioFile" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac,.wma,.opus,.webm" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-cyan-600 file:text-white file:font-semibold hover:file:bg-cyan-500">
+                        <div id="matchedWaitLabel" class="hidden text-[11px] text-emerald-400"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 text-sm font-semibold hover:bg-slate-800 transition">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-cyan-600 text-white text-sm font-bold hover:from-pink-500 hover:to-cyan-500 transition">Lưu thẻ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal xác nhận xóa -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-lg rounded-2xl bg-[#111625] border border-rose-500/40 p-7 text-center shadow-2xl">
+            <div class="w-12 h-12 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-1">Xóa thẻ Kamen Rider?</h3>
+            <p class="text-sm text-slate-400 mb-5">Thẻ <strong id="deleteTargetName" class="text-white"></strong> sẽ bị xóa khỏi bộ sưu tập của bạn.</p>
+            <div class="flex items-center justify-center gap-3">
+                <button onclick="closeDeleteModal()" class="px-5 py-2.5 rounded-xl border border-slate-700 text-slate-300 text-sm font-semibold hover:bg-slate-800 transition">Hủy</button>
+                <button id="confirmDeleteBtn" onclick="confirmDeleteCard()" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-bold hover:bg-rose-500 transition">Xóa ngay</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tải Âm Thanh WAV / MP3 / Decade 8.0 -->
+    <div id="downloadAudioModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-2xl bg-[#111625] border border-cyan-500/40 shadow-2xl shadow-cyan-500/15 overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-slate-900/60 shrink-0">
+                <h3 class="font-display text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="download" class="w-5 h-5 text-cyan-400"></i>
+                    Tải Âm Thanh WAV / MP3
+                </h3>
+                <button type="button" onclick="closeDownloadModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 overflow-y-auto flex-1">
+                <div class="text-sm text-slate-300">
+                    Thẻ: <strong id="downloadCardTitle" class="text-white"></strong>
+                    <div id="downloadFilenamePreview" class="text-[11px] text-cyan-400 mt-0.5"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Chọn định dạng file</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" id="fmtWavBtn" onclick="selectExportFormat('wav')" class="py-2 rounded-xl text-xs sm:text-sm font-bold border border-cyan-400 bg-cyan-500/20 text-cyan-200 transition">WAV (.wav)</button>
+                        <button type="button" id="fmtMp3Btn" onclick="selectExportFormat('mp3')" class="py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-900 text-slate-400 hover:text-white transition">MP3 (.mp3)</button>
+                        <button type="button" id="fmtDecadeBtn" onclick="selectExportFormat('decade80')" class="py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-900 text-slate-400 hover:text-white transition">Decade 8.0</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Chọn tần số lấy mẫu</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="rate22050Btn" onclick="selectSampleRate(22050)" class="py-2 rounded-xl text-sm font-bold border border-pink-400 bg-pink-500/20 text-pink-200 transition">22050 Hz</button>
+                        <button type="button" id="rate12000Btn" onclick="selectSampleRate(12000)" class="py-2 rounded-xl text-sm font-bold border border-slate-700 bg-slate-900 text-slate-400 hover:text-white transition">12000 Hz</button>
+                    </div>
+                </div>
+
+                <div class="space-y-2 pt-2">
+                    <button type="button" id="btnDownloadHenshin" onclick="downloadCardAudio('henshin')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white text-sm font-bold transition flex items-center justify-center gap-2">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        Tải âm Henshin (.wav)
+                    </button>
+                    <button type="button" id="btnDownloadWait" onclick="downloadCardAudio('wait')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-sm font-bold transition flex items-center justify-center gap-2">
+                        <i data-lucide="disc-3" class="w-4 h-4"></i>
+                        Tải âm chờ (.wav)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Quản Lý & Thêm Series Phim -->
+    <div id="seriesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-2xl bg-[#111625] border border-purple-500/40 shadow-2xl shadow-purple-500/15 overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-slate-900/60 shrink-0">
+                <h2 class="font-display text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="folder-kanban" class="w-5 h-5 text-purple-400"></i>
+                    Quản Lý Series Phim
+                </h2>
+                <button onclick="closeSeriesModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 overflow-y-auto flex-1">
+                <form id="seriesForm" class="flex gap-2">
+                    <input id="seriesNameInput" type="text" required placeholder="Tên Series (vd: Kabuto)" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-purple-400">
+                    <input id="seriesColorInput" type="color" value="#a855f7" class="w-10 h-9 rounded-xl bg-slate-950 border border-slate-700 cursor-pointer">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold transition">+</button>
+                </form>
+
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Danh sách Series</h3>
+                    <div id="seriesSettingsList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-20 right-4 z-[60] hidden px-4 py-3 rounded-xl bg-slate-900 border border-cyan-500/50 text-white text-sm font-semibold shadow-2xl"></div>
+
+    <script>
+        /* =========================================================
+           1. HẰNG SỐ & TRẠNG THÁI ỨNG DỤNG
+        ========================================================= */
+        const DB_NAME = 'CardKamenRiderDB';
+        const DB_VERSION = 3;
+        const ADMIN_PIN = 'tnt29052008@@';
+        const VIP_SECRET_SALT = 'CKR_VIP_2026_LOCK_KEY';
+
+        let db = null;
+        let cards = [];
+        let seriesList = [];
+        let bgms = [];
+
+        let currentMode = 'henshin';
+        let selectedSeriesId = null;
+        let groupBySeries = false;
+        let lockedSeriesIds = new Set(JSON.parse(localStorage.getItem('ckr_locked_series') || '[]'));
+
+        function getCurrentLockKey() {
+            return groupBySeries ? '__ALL__' : (selectedSeriesId || '__ALL__');
+        }
+
+        function isCurrentFolderLocked() {
+            return lockedSeriesIds.has(getCurrentLockKey());
+        }
+
+        function saveLockedSeries() {
+            localStorage.setItem('ckr_locked_series', JSON.stringify([...lockedSeriesIds]));
+        }
+
+        function updateLockButtonUI() {
+            const btn = document.getElementById('lockFolderBtn');
+            const lbl = document.getElementById('lockFolderLabel');
+            if (!btn || !lbl) return;
+            const locked = isCurrentFolderLocked();
+            if (locked) {
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 text-xs font-bold transition';
+                btn.innerHTML = '<i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i><span id="lockFolderLabel">Đã khóa thứ tự</span>';
+            } else {
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold transition';
+                btn.innerHTML = '<i data-lucide="unlock" class="w-3.5 h-3.5 text-slate-400"></i><span id="lockFolderLabel">Khóa thư mục</span>';
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function toggleFolderLock() {
+            const key = getCurrentLockKey();
+            if (lockedSeriesIds.has(key)) {
+                lockedSeriesIds.delete(key);
+                showToast('Đã mở khóa thư mục — có thể sắp xếp thẻ Rider!', 'cyan');
+            } else {
+                lockedSeriesIds.add(key);
+                if (isSortOrderMode) {
+                    isSortOrderMode = false;
+                    sortOrderQueue = [];
+                    updateSortOrderUI();
+                }
+                showToast('Đã khóa thứ tự thẻ trong thư mục này!', 'emerald');
+            }
+            saveLockedSeries();
+            updateLockButtonUI();
+            renderCards();
+        }
+
+        let activeCardId = null;
+        let activeAudioEl = null;
+        let activeBgmId = null;
+        let activeBgmEl = null;
+        let bgmVolume = 0.5;
+        let bgmMuted = false;
+
+        let currentRole = localStorage.getItem('ckr_role') || 'user';
+        let deleteTargetId = null;
+
+        let downloadTargetCard = null;
+        let selectedExportFormat = 'wav';
+        let selectedSampleRate = 22050;
+
+        let isSelectExportMode = false;
+        let selectedExportCardIds = new Set();
+
+        let isSortOrderMode = false;
+        let sortOrderQueue = [];
+        let modalAutoAudioData = null;
+        let modalAutoWaitData = null;
+        let modalScannedFiles = [];
+
+        function createRiderSvgDataUrl(title, sub, c1, c2) {
+            const svg = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+                <defs>
+                    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="${c1}"/>
+                        <stop offset="100%" stop-color="${c2}"/>
+                    </linearGradient>
+                </defs>
+                <rect width="400" height="260" fill="#0b1020"/>
+                <polygon points="0,260 220,0 400,0 400,260" fill="url(#g)" opacity="0.22"/>
+                <circle cx="200" cy="110" r="62" fill="none" stroke="${c1}" stroke-width="5" opacity="0.8"/>
+                <circle cx="200" cy="110" r="40" fill="url(#g)" opacity="0.35"/>
+                <polygon points="200,55 245,110 200,165 155,110" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
+                <text x="200" y="210" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="28" font-weight="900" letter-spacing="3">${title}</text>
+                <text x="200" y="236" text-anchor="middle" fill="${c1}" font-family="sans-serif" font-size="13" font-weight="700" letter-spacing="2">${sub}</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        const DEFAULT_SERIES = [
+            { id: 'ser_kuuga', name: 'Kuuga', color: '#dc2626' },
+            { id: 'ser_agito', name: 'Agito', color: '#f59e0b' },
+            { id: 'ser_ryuki', name: 'Ryuki', color: '#ef4444' },
+            { id: 'ser_faiz', name: 'Faiz', color: '#f97316' },
+            { id: 'ser_blade', name: 'Blade', color: '#2563eb' },
+            { id: 'ser_hibiki', name: 'Hibiki', color: '#7c3aed' },
+            { id: 'ser_kabuto', name: 'Kabuto', color: '#e11d48' },
+            { id: 'ser_deno', name: 'Den-O', color: '#ea580c' },
+            { id: 'ser_kiva', name: 'Kiva', color: '#991b1b' },
+            { id: 'ser_decade', name: 'Decade', color: '#ec4899' },
+            { id: 'ser_w', name: 'W', color: '#22c55e' },
+            { id: 'ser_ozu', name: 'Ozu', color: '#10b981' },
+            { id: 'ser_fourze', name: 'Fourze', color: '#38bdf8' },
+            { id: 'ser_wizard', name: 'Wizard', color: '#f43f5e' },
+            { id: 'ser_gaim', name: 'Gaim', color: '#fb923c' },
+            { id: 'ser_drive', name: 'Drive', color: '#ef4444' },
+            { id: 'ser_ghost', name: 'Ghost', color: '#f97316' },
+            { id: 'ser_exaid', name: 'Ex-Aid', color: '#a855f7' },
+            { id: 'ser_build', name: 'Build', color: '#3b82f6' },
+            { id: 'ser_zio', name: 'Zio', color: '#d946ef' },
+            { id: 'ser_zeroone', name: 'Zero-One', color: '#eab308' },
+            { id: 'ser_saber', name: 'Saber', color: '#e11d48' },
+            { id: 'ser_revice', name: 'Revice', color: '#ec4899' },
+            { id: 'ser_geats', name: 'Geats', color: '#f8fafc' },
+            { id: 'ser_gotchard', name: 'Gotchard', color: '#06b6d4' },
+            { id: 'ser_gavv', name: 'Gavv', color: '#8b5cf6' },
+            { id: 'ser_zeztz', name: 'Zeztz', color: '#14b8a6' },
+            { id: 'ser_myth', name: 'My-Th', color: '#6366f1' }
+        ];
+
+        const SAMPLE_CARDS = [];
+        const SAMPLE_BGMS = [];
+
+        /* =========================================================
+           2. INDEXEDDB HELPERS & TIỆN ÍCH CƠ BẢN
+        ========================================================= */
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    const d = e.target.result;
+                    if (!d.objectStoreNames.contains('cards')) d.createObjectStore('cards', { keyPath: 'id' });
+                    if (!d.objectStoreNames.contains('series')) d.createObjectStore('series', { keyPath: 'id' });
+                    if (!d.objectStoreNames.contains('bgms')) d.createObjectStore('bgms', { keyPath: 'id' });
+                };
+                req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+                req.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        function dbGetAll(store) {
+            return new Promise((resolve) => {
+                const tx = db.transaction(store, 'readonly');
+                const req = tx.objectStore(store).getAll();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => resolve([]);
+            });
+        }
+
+        function dbPut(store, item) {
+            return new Promise((resolve) => {
+                const tx = db.transaction(store, 'readwrite');
+                tx.objectStore(store).put(item);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => resolve();
+            });
+        }
+
+        function dbDelete(store, id) {
+            return new Promise((resolve) => {
+                const tx = db.transaction(store, 'readwrite');
+                tx.objectStore(store).delete(id);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => resolve();
+            });
+        }
+
+        function readFileAsDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(reader.error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function showToast(msg, type = 'cyan') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = `fixed top-20 right-4 z-[60] px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-semibold shadow-2xl border ${
+                type === 'emerald' ? 'border-emerald-500/60' : type === 'rose' ? 'border-rose-500/60' : 'border-cyan-500/50'
+            }`;
+            t.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+        }
+
+        function canEdit() {
+            return currentRole === 'admin' || currentRole === 'vip';
+        }
+
+        /* =========================================================
+           3. PHÂN QUYỀN ADMIN / VIP
+        ========================================================= */
+        function updateRoleUI() {
+            const badge = document.getElementById('roleBadge');
+            const authText = document.getElementById('authStatusText');
+            const exportSec = document.getElementById('adminExportSection');
+            const addBtn = document.getElementById('addCardBtn');
+            const seriesBtn = document.getElementById('manageSeriesBtn');
+            const bgmSetBtn = document.getElementById('bgmSettingsBtn');
+            const toggleSelBtn = document.getElementById('adminToggleSelectBtn');
+            const inlineBar = document.getElementById('inlineSelectExportBar');
+
+            if (currentRole === 'admin') {
+                badge.textContent = 'ADMIN';
+                badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                authText.innerHTML = 'Hiện tại: <strong class="text-amber-300">Admin (Toàn quyền)</strong>';
+                exportSec.classList.remove('hidden');
+                addBtn.classList.remove('opacity-50');
+                seriesBtn.classList.remove('opacity-50');
+                if (bgmSetBtn) bgmSetBtn.classList.remove('opacity-40');
+                if (toggleSelBtn) toggleSelBtn.classList.remove('hidden');
+            } else if (currentRole === 'vip') {
+                badge.textContent = 'VIP';
+                badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40';
+                authText.innerHTML = 'Hiện tại: <strong class="text-purple-300">Gói VIP (Được thêm/sửa thẻ &amp; BGM)</strong>';
+                exportSec.classList.add('hidden');
+                addBtn.classList.remove('opacity-50');
+                seriesBtn.classList.remove('opacity-50');
+                if (bgmSetBtn) bgmSetBtn.classList.remove('opacity-40');
+                if (toggleSelBtn) toggleSelBtn.classList.add('hidden');
+                if (inlineBar) { inlineBar.classList.add('hidden'); inlineBar.classList.remove('flex'); }
+                isSelectExportMode = false;
+            } else {
+                badge.textContent = 'USER';
+                badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700';
+                authText.innerHTML = 'Hiện tại: <strong class="text-white">Người dùng thường</strong> (chỉ xem &amp; tải âm thanh).';
+                exportSec.classList.add('hidden');
+                addBtn.classList.add('opacity-50');
+                seriesBtn.classList.add('opacity-50');
+                if (bgmSetBtn) bgmSetBtn.classList.add('opacity-40');
+                if (toggleSelBtn) toggleSelBtn.classList.add('hidden');
+                if (inlineBar) { inlineBar.classList.add('hidden'); inlineBar.classList.remove('flex'); }
+                isSelectExportMode = false;
+            }
+        }
+
+        function getDeviceId() {
+            let id = localStorage.getItem('ckr_device_id');
+            if (!id) {
+                const rand = () => Math.random().toString(16).substring(2, 6).toUpperCase();
+                id = `KRN-${rand()}-${rand()}`;
+                localStorage.setItem('ckr_device_id', id);
+            }
+            return id;
+        }
+
+        function computeVipKey(deviceId) {
+            const raw = (deviceId || '').trim().toUpperCase() + '|' + VIP_SECRET_SALT;
+            let h1 = 0xdeadbeef ^ raw.length;
+            let h2 = 0x41c6ce57 ^ raw.length;
+            for (let i = 0; i < raw.length; i++) {
+                const ch = raw.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            const p1 = (h1 >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 4);
+            const p2 = (h2 >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 4);
+            return `VIP-${p1}-${p2}`;
+        }
+
+        function copyTextToClipboard(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, 99999);
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            document.body.removeChild(ta);
+            return ok;
+        }
+
+        function copyDeviceId() {
+            const id = getDeviceId();
+            if (copyTextToClipboard(id)) showToast(`Đã copy mã thiết bị: ${id}`, 'emerald');
+            else showToast('Không thể copy tự động, hãy bôi đen và copy thủ công!', 'rose');
+        }
+
+        function generateVipKeyForCustomer() {
+            if (currentRole !== 'admin') return;
+            const target = document.getElementById('adminTargetDeviceInput').value.trim().toUpperCase();
+            if (!target) { showToast('Vui lòng nhập Mã thiết bị của khách!', 'rose'); return; }
+            const key = computeVipKey(target);
+            document.getElementById('generatedVipKeyText').textContent = key;
+            document.getElementById('generatedVipKeyBox').classList.remove('hidden');
+            showToast('Đã tạo Mã kích hoạt VIP!', 'emerald');
+        }
+
+        function copyGeneratedVipKey() {
+            const key = document.getElementById('generatedVipKeyText').textContent.trim();
+            if (!key) return;
+            if (copyTextToClipboard(key)) showToast(`Đã copy Key VIP: ${key}`, 'emerald');
+            else showToast('Không thể copy tự động, hãy bôi đen và copy thủ công!', 'rose');
+        }
+
+        function unlockRole() {
+            const val = document.getElementById('pinInput').value.trim();
+            const myDeviceId = getDeviceId();
+            const expectedVipKey = computeVipKey(myDeviceId);
+
+            if (val === ADMIN_PIN) {
+                currentRole = 'admin';
+                localStorage.setItem('ckr_role', 'admin');
+                showToast('Đã mở khóa quyền Admin!', 'emerald');
+            } else if (val.toUpperCase() === expectedVipKey) {
+                currentRole = 'vip';
+                localStorage.setItem('ckr_role', 'vip');
+                showToast('Đã kích hoạt gói VIP cho thiết bị này!', 'emerald');
+            } else {
+                showToast('Mã kích hoạt VIP không khớp với thiết bị này hoặc sai mật khẩu!', 'rose');
+                return;
+            }
+            document.getElementById('pinInput').value = '';
+            updateRoleUI();
+            renderCards();
+            renderBgmBar();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        /* =========================================================
+           4. RENDER GIAO DIỆN, CHỌN GỬI TRỰC TIẾP & PHÁT THẺ
+        ========================================================= */
+        function sortSeriesByFixedOrder(list) {
+            const defaultOrder = new Map(DEFAULT_SERIES.map((s, idx) => [s.id, idx]));
+            return [...list].sort((a, b) => {
+                const aDef = defaultOrder.has(a.id);
+                const bDef = defaultOrder.has(b.id);
+                if (aDef && bDef) return defaultOrder.get(a.id) - defaultOrder.get(b.id);
+                if (aDef) return -1;
+                if (bDef) return 1;
+                const aOrd = typeof a.order === 'number' ? a.order : 999999;
+                const bOrd = typeof b.order === 'number' ? b.order : 999999;
+                return aOrd - bOrd;
+            });
+        }
+
+        function renderSeriesFilterBar() {
+            const bar = document.getElementById('seriesFilterBar');
+            if (!bar) return;
+            seriesList = sortSeriesByFixedOrder(seriesList);
+            const current = seriesList.find(s => s.id === selectedSeriesId) || seriesList[0];
+            if (current) selectedSeriesId = current.id;
+
+            const optionsHtml = seriesList.map(s => {
+                const count = cards.filter(c => c.seriesId === s.id).length;
+                const sel = s.id === selectedSeriesId ? 'selected' : '';
+                return `<option value="${s.id}" ${sel}>${s.name} (${count})</option>`;
+            }).join('');
+
+            bar.innerHTML = `
+                <span class="w-3 h-3 rounded-full shrink-0" style="background:${current ? current.color : '#a855f7'}"></span>
+                <div class="relative flex-1 max-w-xs">
+                    <select onchange="selectedSeriesId = this.value; renderSeriesFilterBar(); updateLockButtonUI(); renderCards();" class="w-full appearance-none pl-3 pr-8 py-2 rounded-xl bg-slate-950 border border-slate-700 hover:border-purple-500/60 focus:border-purple-400 focus:outline-none text-xs sm:text-sm font-semibold text-white cursor-pointer transition">
+                        ${optionsHtml}
+                    </select>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"></i>
+                </div>
+            `;
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function updateInlineSelectUI() {
+            const bar = document.getElementById('inlineSelectExportBar');
+            const cnt = document.getElementById('inlineSelectedCount');
+            const lbl = document.getElementById('adminToggleSelectLabel');
+            if (cnt) cnt.textContent = selectedExportCardIds.size;
+            if (lbl) lbl.textContent = isSelectExportMode ? 'Đang chọn gửi...' : 'Chọn gửi';
+            if (bar) {
+                if (isSelectExportMode && currentRole === 'admin') {
+                    bar.classList.remove('hidden');
+                    bar.classList.add('flex');
+                } else {
+                    bar.classList.add('hidden');
+                    bar.classList.remove('flex');
+                }
+            }
+        }
+
+        function toggleSelectExportMode(forceState) {
+            if (currentRole !== 'admin') return;
+            isSelectExportMode = typeof forceState === 'boolean' ? forceState : !isSelectExportMode;
+            if (isSelectExportMode) {
+                if (isSortOrderMode) {
+                    isSortOrderMode = false;
+                    sortOrderQueue = [];
+                    updateSortOrderUI();
+                }
+                if (activeAudioEl) {
+                    activeAudioEl.pause();
+                    activeAudioEl = null;
+                    activeCardId = null;
+                }
+            }
+            updateInlineSelectUI();
+            renderCards();
+        }
+
+        function toggleCardSelection(cardId) {
+            if (selectedExportCardIds.has(cardId)) selectedExportCardIds.delete(cardId);
+            else selectedExportCardIds.add(cardId);
+            updateInlineSelectUI();
+            renderCards();
+        }
+
+        function selectAllInCurrentFolder() {
+            const list = groupBySeries ? cards : cards.filter(c => c.seriesId === selectedSeriesId);
+            list.forEach(c => selectedExportCardIds.add(c.id));
+            updateInlineSelectUI();
+            renderCards();
+        }
+
+        function clearAllSelectedCards() {
+            selectedExportCardIds.clear();
+            updateInlineSelectUI();
+            renderCards();
+        }
+
+        function buildCardHtml(card) {
+            const isPlaying = activeCardId === card.id;
+            const isDimmed = activeCardId !== null && !isPlaying;
+            const isSelected = isSelectExportMode && selectedExportCardIds.has(card.id);
+            const series = seriesList.find(s => s.id === card.seriesId);
+            const cardTypeLabel = card.cardType || 'Kamen Rider';
+            const badgeText = currentMode === 'wait' ? `${cardTypeLabel} • STANDBY` : cardTypeLabel;
+            const badgeColorCls = currentMode === 'wait'
+                ? 'bg-cyan-500/90 text-slate-950'
+                : (cardTypeLabel === 'Form Ride'
+                    ? 'bg-sky-600/90 text-white'
+                    : cardTypeLabel === 'Attack Ride'
+                        ? 'bg-amber-600/90 text-white'
+                        : cardTypeLabel === 'Final Form Ride'
+                            ? 'bg-fuchsia-600/90 text-white'
+                            : cardTypeLabel === 'Final Attack'
+                                ? 'bg-rose-600/90 text-white'
+                                : 'bg-pink-600/90 text-white');
+
+            const sortIdx = isSortOrderMode ? sortOrderQueue.indexOf(card.id) : -1;
+            const isSortSelected = sortIdx !== -1;
+
+            const clickAction = isSelectExportMode
+                ? `toggleCardSelection('${card.id}')`
+                : (isSortOrderMode ? `toggleCardSortOrder('${card.id}')` : `playCard('${card.id}')`);
+
+            const selectionBorder = isSelected
+                ? 'border-fuchsia-400 ring-2 ring-fuchsia-500/60 bg-fuchsia-950/30'
+                : (isSortSelected ? 'border-cyan-400 ring-2 ring-cyan-500/60 bg-cyan-950/30' : 'border-white/10 hover:border-cyan-400/60');
+
+            const selectCheckbox = isSelectExportMode ? `
+                <div class="absolute top-2 left-2 z-10 w-6 h-6 rounded-lg flex items-center justify-center border transition ${isSelected ? 'bg-fuchsia-500 border-fuchsia-300 text-white shadow-lg' : 'bg-black/70 border-white/40 text-transparent'}">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                </div>
+            ` : (isSortOrderMode ? `
+                <div class="absolute top-2 left-2 z-10 min-w-7 h-7 px-1.5 rounded-lg flex items-center justify-center border text-xs font-black transition ${isSortSelected ? 'bg-cyan-500 border-cyan-200 text-slate-950 shadow-lg' : 'bg-black/75 border-cyan-400/50 text-cyan-200'}">
+                    ${isSortSelected ? (sortIdx + 1) : '#'}
+                </div>
+            ` : `
+                <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded text-[9px] font-black tracking-wider uppercase ${badgeColorCls}">${badgeText}</span>
+            `);
+
+            const adminActions = (canEdit() && !isSelectExportMode && !isSortOrderMode) ? `
+                <div class="flex items-center gap-1 pt-1 border-t border-white/10">
+                    <button type="button" onclick="event.stopPropagation(); openEditCardModal('${card.id}')" title="Sửa thẻ" class="flex-1 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 border border-amber-500/30 text-amber-300 text-[10px] font-bold flex items-center justify-center gap-1 transition">
+                        <i data-lucide="pencil" class="w-3 h-3"></i> Sửa
+                    </button>
+                    <button type="button" onclick="event.stopPropagation(); openDeleteModal('${card.id}')" title="Xóa thẻ" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 text-[10px] font-bold flex items-center justify-center transition">
+                        <i data-lucide="trash-2" class="w-3 h-3"></i>
+                    </button>
+                </div>
+            ` : '';
+
+            const c1 = card.color || '#22d3ee';
+            const c2 = card.color2 || c1;
+            const c3 = card.color3 || c2;
+            const borderStyle = isSelected
+                ? `--glow-color: ${c1}; --glow-color-2: ${c2}; --glow-color-3: ${c3};`
+                : `--glow-color: ${c1}; --glow-color-2: ${c2}; --glow-color-3: ${c3}; background-image: linear-gradient(#0f172a, #0f172a), linear-gradient(135deg, ${c1}, ${c2}, ${c3}); background-origin: border-box; background-clip: padding-box, border-box; border-color: transparent;`;
+            const borderCls = isSelected ? selectionBorder : 'border-2 border-transparent hover:brightness-110';
+
+            return `
+                <div data-card-id="${card.id}"
+                     onclick="${clickAction}" style="${borderStyle}" class="group cursor-pointer rounded-2xl overflow-hidden bg-slate-900/90 border ${borderCls} transition-all duration-300 ${isPlaying ? 'card-playing' : ''} ${isDimmed ? 'card-dimmed' : ''} ${isSortSelected ? 'card-sort-selected' : ''}">
+                    <div class="relative aspect-[4/3] bg-slate-950 overflow-hidden">
+                        <img src="${card.image || ''}" alt="${card.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/400x300/0f172a/38bdf8?text=Rider'">
+                        <div class="scan-effect pointer-events-none absolute inset-x-0 h-10 bg-gradient-to-b from-transparent via-white/30 to-transparent opacity-0"></div>
+                        ${selectCheckbox}
+                        ${!isSelectExportMode ? `
+                            <button type="button" onclick="event.stopPropagation(); openDownloadModal('${card.id}')" title="Tải âm thanh" class="absolute top-2 right-2 p-1.5 rounded-lg bg-black/70 hover:bg-cyan-600 text-cyan-300 hover:text-white border border-white/15 transition">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            </button>
+                        ` : ''}
+                        ${isPlaying ? `
+                            <div class="absolute bottom-2 right-2 flex items-end gap-0.5 h-4 px-1.5 py-0.5 rounded bg-black/70">
+                                <span class="eq-bar w-1 rounded-full" style="background:${card.color || '#22d3ee'}"></span>
+                                <span class="eq-bar w-1 rounded-full" style="background:${card.color || '#22d3ee'}"></span>
+                                <span class="eq-bar w-1 rounded-full" style="background:${card.color || '#22d3ee'}"></span>
+                                <span class="eq-bar w-1 rounded-full" style="background:${card.color || '#22d3ee'}"></span>
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div class="p-2.5 space-y-1.5">
+                        <div class="flex items-start justify-between gap-1">
+                            <div class="min-w-0">
+                                <h3 class="text-xs font-bold text-white truncate">${card.name}</h3>
+                                <p class="text-[10px] text-slate-400 truncate">${card.formName || (series ? series.name : '')}</p>
+                            </div>
+                            ${card.code ? `<span class="px-1.5 py-0.5 rounded bg-fuchsia-500/20 border border-fuchsia-500/30 text-fuchsia-300 text-[9px] font-mono font-bold shrink-0">${card.code}</span>` : ''}
+                        </div>
+                        ${adminActions}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCards() {
+            const grid = document.getElementById('cardsGrid');
+            const empty = document.getElementById('emptyState');
+            if (!grid || !empty) return;
+
+            cards.sort((a, b) => (a.order ?? 999999) - (b.order ?? 999999));
+            const filtered = groupBySeries
+                ? [...cards]
+                : cards.filter(c => c.seriesId === selectedSeriesId);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            grid.innerHTML = filtered.map(buildCardHtml).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function playCard(id) {
+            if (activeCardId === id) {
+                activeCardId = null;
+                if (activeAudioEl) { activeAudioEl.pause(); activeAudioEl = null; }
+                renderCards();
+                return;
+            }
+            if (activeAudioEl) { activeAudioEl.pause(); activeAudioEl = null; }
+            activeCardId = id;
+            const card = cards.find(c => c.id === id);
+            if (card) {
+                const src = currentMode === 'wait' ? card.waitAudio : card.audio;
+                if (src) {
+                    activeAudioEl = new Audio(src);
+                    activeAudioEl.onended = () => {
+                        if (activeCardId === id) {
+                            activeCardId = null;
+                            renderCards();
+                        }
+                    };
+                    activeAudioEl.play().catch(() => {});
+                }
+            }
+            renderCards();
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            const tabHenshin = document.getElementById('tabHenshinBtn');
+            const tabWait = document.getElementById('tabWaitBtn');
+            if (tabHenshin && tabWait) {
+                if (mode === 'wait') {
+                    tabHenshin.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 text-slate-400 hover:text-white';
+                    tabWait.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow';
+                } else {
+                    tabHenshin.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-gradient-to-r from-pink-600 to-purple-600 text-white shadow';
+                    tabWait.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 text-slate-400 hover:text-white';
+                }
+            }
+            const info = document.getElementById('modeInfoBadge');
+            if (info) {
+                info.innerHTML = `<i data-lucide="info" class="w-3.5 h-3.5 text-cyan-400"></i><span>Đang xem: <strong class="${mode === 'wait' ? 'text-cyan-300' : 'text-pink-300'}">${mode === 'wait' ? 'Âm thanh Chờ (Standby)' : 'Âm thanh Henshin'}</strong></span>`;
+            }
+            renderCards();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        /* =========================================================
+           4B. SẮP XẾP THẺ RIDER BẰNG CÁCH CHỌN THỨ TỰ & XÁC NHẬN
+        ========================================================= */
+        function updateSortOrderUI() {
+            const bar = document.getElementById('sortOrderBar');
+            const cnt = document.getElementById('sortOrderCount');
+            const btn = document.getElementById('sortRiderCardsBtn');
+            const lbl = document.getElementById('sortRiderCardsLabel');
+            if (cnt) cnt.textContent = sortOrderQueue.length;
+            if (bar) {
+                if (isSortOrderMode) {
+                    bar.classList.remove('hidden');
+                    bar.classList.add('flex');
+                } else {
+                    bar.classList.add('hidden');
+                    bar.classList.remove('flex');
+                }
+            }
+            if (btn && lbl) {
+                if (isSortOrderMode) {
+                    btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/60 text-cyan-200 text-xs font-bold transition';
+                    lbl.textContent = 'Đang sắp xếp thẻ Rider';
+                } else {
+                    btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold transition';
+                    lbl.textContent = 'Sắp xếp thẻ Rider';
+                }
+            }
+        }
+
+        function toggleSortOrderMode(forceState) {
+            if (!canEdit()) {
+                showToast('Chỉ Admin hoặc VIP mới sắp xếp được thẻ Rider!', 'rose');
+                return;
+            }
+            if (isCurrentFolderLocked()) {
+                showToast('Thư mục đang bị khóa thứ tự — hãy mở khóa trước!', 'rose');
+                return;
+            }
+            isSortOrderMode = typeof forceState === 'boolean' ? forceState : !isSortOrderMode;
+            sortOrderQueue = [];
+            if (isSortOrderMode) {
+                if (isSelectExportMode) toggleSelectExportMode(false);
+                if (activeAudioEl) {
+                    activeAudioEl.pause();
+                    activeAudioEl = null;
+                    activeCardId = null;
+                }
+                showToast('Bấm lần lượt các thẻ theo thứ tự mong muốn rồi bấm Xác nhận thứ tự.', 'cyan');
+            }
+            updateSortOrderUI();
+            renderCards();
+        }
+
+        function toggleCardSortOrder(cardId) {
+            const idx = sortOrderQueue.indexOf(cardId);
+            if (idx !== -1) {
+                sortOrderQueue.splice(idx, 1);
+            } else {
+                sortOrderQueue.push(cardId);
+            }
+            updateSortOrderUI();
+            renderCards();
+        }
+
+        function resetSortOrderQueue() {
+            sortOrderQueue = [];
+            updateSortOrderUI();
+            renderCards();
+        }
+
+        async function confirmSortOrder() {
+            if (!canEdit() || !isSortOrderMode) return;
+            if (sortOrderQueue.length === 0) {
+                showToast('Hãy bấm chọn ít nhất 1 thẻ trước khi xác nhận!', 'rose');
+                return;
+            }
+
+            const currentList = groupBySeries
+                ? [...cards].sort((a, b) => (a.order ?? 999999) - (b.order ?? 999999))
+                : cards.filter(c => c.seriesId === selectedSeriesId).sort((a, b) => (a.order ?? 999999) - (b.order ?? 999999));
+
+            const cardMap = new Map(currentList.map(c => [c.id, c]));
+            const orderedSelected = sortOrderQueue.map(id => cardMap.get(id)).filter(Boolean);
+            const selectedSet = new Set(orderedSelected.map(c => c.id));
+            const remaining = currentList.filter(c => !selectedSet.has(c.id));
+            const finalList = [...orderedSelected, ...remaining];
+
+            if (groupBySeries) {
+                cards = finalList;
+            } else {
+                const otherCards = cards.filter(c => c.seriesId !== selectedSeriesId);
+                cards = [...finalList, ...otherCards];
+            }
+
+            const updates = [];
+            for (let i = 0; i < cards.length; i++) {
+                cards[i].order = i;
+                updates.push(dbPut('cards', cards[i]));
+            }
+
+            isSortOrderMode = false;
+            sortOrderQueue = [];
+            updateSortOrderUI();
+            renderCards();
+            await Promise.all(updates);
+            showToast('Đã cập nhật thứ tự thẻ Rider theo lựa chọn!', 'emerald');
+        }
+
+        /* =========================================================
+           4C. 2 KHAY KÉO THẢ TỆP ÂM THANH RIÊNG BIỆT (HENSHIN & STANDBY)
+        ========================================================= */
+        function resetModalFolderMatch() {
+            modalAutoAudioData = null;
+            modalAutoWaitData = null;
+            modalScannedFiles = [];
+            ['henshinFolderStatus', 'waitFolderStatus', 'matchedHenshinLabel', 'matchedWaitLabel'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) { el.classList.add('hidden'); el.textContent = ''; }
+            });
+        }
+
+        function isAudioFile(f) {
+            if (!f) return false;
+            const audioExts = ['.mp3', '.wav', '.ogg', '.m4a', '.flac', '.aac', '.wma', '.opus', '.webm'];
+            const low = (f.name || '').toLowerCase();
+            const type = (f.type || '').toLowerCase();
+            if (type.startsWith('image/') || /\.(png|jpg|jpeg|gif|webp|bmp|svg|ico)$/.test(low)) return false;
+            return audioExts.some(ext => low.endsWith(ext)) || type.startsWith('audio/');
+        }
+
+        async function assignDroppedAudioFile(files, targetType) {
+            const isWait = targetType === 'wait';
+            const status = document.getElementById(isWait ? 'waitFolderStatus' : 'henshinFolderStatus');
+            const lbl = document.getElementById(isWait ? 'matchedWaitLabel' : 'matchedHenshinLabel');
+
+            const chosen = (files || []).find(isAudioFile);
+            if (!chosen) {
+                if (status) {
+                    status.className = 'mt-1.5 text-[11px] font-semibold px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40';
+                    status.textContent = 'Vui lòng kéo đúng tệp âm thanh (.mp3, .wav, .ogg, .m4a, .flac...)';
+                    status.classList.remove('hidden');
+                }
+                showToast('Không phải tệp âm thanh hợp lệ!', 'rose');
+                return;
+            }
+
+            const dataUrl = await readFileAsDataURL(chosen);
+            if (isWait) {
+                modalAutoWaitData = dataUrl;
+                if (lbl) { lbl.textContent = `✓ Đã chọn Âm chờ: ${chosen.name}`; lbl.classList.remove('hidden'); }
+            } else {
+                modalAutoAudioData = dataUrl;
+                if (lbl) { lbl.textContent = `✓ Đã chọn Henshin: ${chosen.name}`; lbl.classList.remove('hidden'); }
+            }
+
+            if (status) {
+                status.className = 'mt-1.5 text-[11px] font-semibold px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                status.textContent = `Đã nhận file: ${chosen.name}`;
+                status.classList.remove('hidden');
+            }
+            showToast(`Đã nhận tệp ${isWait ? 'âm chờ' : 'Henshin'}: ${chosen.name}`, 'emerald');
+        }
+
+        async function handleSpecificAudioSelect(event, targetType) {
+            const files = Array.from(event.target.files || []);
+            event.target.value = '';
+            if (files.length === 0) return;
+            await assignDroppedAudioFile(files, targetType);
+        }
+
+        function bindFolderZone(zoneId, inputId, targetType) {
+            const zone = document.getElementById(zoneId);
+            const input = document.getElementById(inputId);
+            if (!zone || !input) return;
+            zone.addEventListener('click', () => input.click());
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('folder-drop-active');
+            });
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('folder-drop-active');
+            });
+            zone.addEventListener('drop', async (e) => {
+                e.preventDefault();
+                zone.classList.remove('folder-drop-active');
+                const files = Array.from(e.dataTransfer.files || []);
+                await assignDroppedAudioFile(files, targetType);
+            });
+        }
+
+        function setupModalFolderDropZone() {
+            bindFolderZone('henshinFolderDropZone', 'henshinFolderInput', 'henshin');
+            bindFolderZone('waitFolderDropZone', 'waitFolderInput', 'wait');
+        }
+
+        /* =========================================================
+           5. THÊM / SỬA / XÓA THẺ RIDER (ADMIN & VIP)
+        ========================================================= */
+        function populateCardSeriesSelect(selectedId) {
+            const sel = document.getElementById('cardSeries');
+            if (!sel) return;
+            seriesList = sortSeriesByFixedOrder(seriesList);
+            sel.innerHTML = seriesList.map(s => `<option value="${s.id}" ${s.id === selectedId ? 'selected' : ''}>${s.name}</option>`).join('');
+        }
+
+        function openAddCardModal() {
+            if (!canEdit()) { showToast('Chỉ Admin hoặc VIP mới thêm được thẻ!', 'rose'); return; }
+            document.getElementById('modalTitle').innerHTML = '<i data-lucide="sparkles" class="w-5 h-5 text-pink-400"></i> Thêm Thẻ Kamen Rider Mới';
+            document.getElementById('editCardId').value = '';
+            document.getElementById('cardForm').reset();
+            document.getElementById('cardType').value = 'Kamen Rider';
+            document.getElementById('cardColor').value = '#ec4899';
+            document.getElementById('cardColor2').value = '#06b6d4';
+            document.getElementById('cardColor3').value = '#a855f7';
+            resetModalFolderMatch();
+            populateCardSeriesSelect(selectedSeriesId);
+            const m = document.getElementById('cardModal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function openEditCardModal(cardId) {
+            if (!canEdit()) { showToast('Chỉ Admin hoặc VIP mới sửa được thẻ!', 'rose'); return; }
+            const card = cards.find(c => c.id === cardId);
+            if (!card) return;
+            document.getElementById('modalTitle').innerHTML = '<i data-lucide="pencil" class="w-5 h-5 text-amber-400"></i> Chỉnh Sửa Thẻ Kamen Rider';
+            document.getElementById('editCardId').value = card.id;
+            document.getElementById('cardName').value = card.name || '';
+            document.getElementById('cardFormName').value = card.formName || '';
+            document.getElementById('cardType').value = card.cardType || 'Kamen Rider';
+            document.getElementById('cardCode').value = card.code || '';
+            resetModalFolderMatch();
+            document.getElementById('cardColor').value = card.color || '#ec4899';
+            document.getElementById('cardColor2').value = card.color2 || card.color || '#06b6d4';
+            document.getElementById('cardColor3').value = card.color3 || card.color2 || card.color || '#a855f7';
+            document.getElementById('cardImageUrl').value = (card.image && !card.image.startsWith('data:')) ? card.image : '';
+            document.getElementById('cardImageFile').value = '';
+            document.getElementById('cardAudioFile').value = '';
+            document.getElementById('cardWaitAudioFile').value = '';
+            populateCardSeriesSelect(card.seriesId);
+            const m = document.getElementById('cardModal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeModal() {
+            const m = document.getElementById('cardModal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+
+        function openDeleteModal(cardId) {
+            if (!canEdit()) { showToast('Chỉ Admin hoặc VIP mới xóa được thẻ!', 'rose'); return; }
+            const card = cards.find(c => c.id === cardId);
+            if (!card) return;
+            deleteTargetId = cardId;
+            document.getElementById('deleteTargetName').textContent = card.name;
+            const m = document.getElementById('deleteModal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            const m = document.getElementById('deleteModal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+            deleteTargetId = null;
+        }
+
+        async function confirmDeleteCard() {
+            if (!canEdit() || !deleteTargetId) return;
+            cards = cards.filter(c => c.id !== deleteTargetId);
+            selectedExportCardIds.delete(deleteTargetId);
+            await dbDelete('cards', deleteTargetId);
+            if (activeCardId === deleteTargetId) {
+                activeCardId = null;
+                if (activeAudioEl) { activeAudioEl.pause(); activeAudioEl = null; }
+            }
+            closeDeleteModal();
+            updateInlineSelectUI();
+            renderSeriesFilterBar();
+            renderCards();
+            showToast('Đã xóa thẻ Kamen Rider!', 'emerald');
+        }
+
+        document.getElementById('cardForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!canEdit()) { showToast('Chỉ Admin hoặc VIP mới lưu được thẻ!', 'rose'); return; }
+
+            const editId = document.getElementById('editCardId').value.trim();
+            const existing = editId ? cards.find(c => c.id === editId) : null;
+
+            const name = document.getElementById('cardName').value.trim();
+            const formName = document.getElementById('cardFormName').value.trim();
+            const cardType = document.getElementById('cardType').value;
+            const code = document.getElementById('cardCode').value.trim();
+            const seriesId = document.getElementById('cardSeries').value;
+            const color = document.getElementById('cardColor').value;
+            const color2 = document.getElementById('cardColor2').value;
+            const color3 = document.getElementById('cardColor3').value;
+            const imageUrl = document.getElementById('cardImageUrl').value.trim();
+
+            const imgFile = document.getElementById('cardImageFile').files[0];
+            const audioFile = document.getElementById('cardAudioFile').files[0];
+            const waitFile = document.getElementById('cardWaitAudioFile').files[0];
+
+            let image = existing ? existing.image : createRiderSvgDataUrl(name.toUpperCase().slice(0, 10), formName.toUpperCase() || 'RIDER', color, color2);
+            if (imageUrl) image = imageUrl;
+            if (imgFile) image = await readFileAsDataURL(imgFile);
+
+            let audio = existing ? existing.audio : null;
+            if (modalAutoAudioData) audio = modalAutoAudioData;
+            if (audioFile) audio = await readFileAsDataURL(audioFile);
+
+            let waitAudio = existing ? existing.waitAudio : null;
+            if (modalAutoWaitData) waitAudio = modalAutoWaitData;
+            if (waitFile) waitAudio = await readFileAsDataURL(waitFile);
+
+            const cardObj = {
+                id: existing ? existing.id : 'card_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                name,
+                formName,
+                cardType,
+                code,
+                seriesId,
+                color,
+                color2,
+                color3,
+                image,
+                audio,
+                waitAudio,
+                order: existing ? (existing.order ?? cards.length) : cards.length
+            };
+
+            if (existing) {
+                const idx = cards.findIndex(c => c.id === existing.id);
+                if (idx >= 0) cards[idx] = cardObj;
+            } else {
+                cards.push(cardObj);
+            }
+            await dbPut('cards', cardObj);
+            selectedSeriesId = seriesId;
+            closeModal();
+            renderSeriesFilterBar();
+            renderCards();
+            showToast(existing ? 'Đã cập nhật thẻ Kamen Rider!' : 'Đã thêm thẻ Kamen Rider mới!', 'emerald');
+        });
+
+        /* =========================================================
+           6. BGM (CHỈ ADMIN & VIP ĐƯỢC CHỈNH SỬA)
+        ========================================================= */
+        function renderBgmBar() {
+            const sel = document.getElementById('bgmSelect');
+            if (!sel) return;
+            sel.innerHTML = bgms.map(b => `<option value="${b.id}" ${b.id === activeBgmId ? 'selected' : ''}>${b.name}</option>`).join('');
+            if (!activeBgmId && bgms.length > 0) activeBgmId = bgms[0].id;
+            updateBgmPlayButton();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function updateBgmPlayButton() {
+            const btn = document.getElementById('bgmTogglePlayBtn');
+            if (!btn) return;
+            const isPlaying = activeBgmEl && !activeBgmEl.paused;
+            btn.innerHTML = isPlaying
+                ? '<i data-lucide="square" class="w-4 h-4"></i><span>Dừng</span>'
+                : '<i data-lucide="play" class="w-4 h-4"></i><span>Phát</span>';
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderBgmSettingsList() {
+            const list = document.getElementById('bgmSettingsList');
+            if (!list) return;
+            if (bgms.length === 0) {
+                list.innerHTML = '<div class="text-xs text-slate-500 text-center py-4">Chưa có BGM nào.</div>';
+                return;
+            }
+            list.innerHTML = bgms.map(b => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900 border border-white/10">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-3 h-3 rounded-full shrink-0" style="background:${b.color || '#22d3ee'}"></span>
+                        <span class="text-xs sm:text-sm font-semibold text-white truncate">${b.name}</span>
+                        ${b.loop ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">Loop</span>' : ''}
+                    </div>
+                    <button type="button" onclick="deleteBgm('${b.id}')" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 transition" title="Xóa BGM">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function openBgmModal() {
+            if (!canEdit()) { showToast('Chỉ Admin hoặc VIP mới được chỉnh sửa BGM!', 'rose'); return; }
+            renderBgmSettingsList();
+            const m = document.getElementById('bgmModal');
+            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        }
+
+        function closeBgmModal() {
+            const m = document.getElementById('bgmModal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+
+        document.getElementById('bgmForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!canEdit()) { showToast('Chỉ Admin hoặc VIP mới thêm được BGM!', 'rose'); return; }
+            const name = document.getElementById('bgmNameInput').value.trim();
+            const color = document.getElementById('bgmColorInput').value;
+            const loop = document.getElementById('bgmLoopInput').checked;
+            const file = document.getElementById('bgmFileInput').files[0];
+            if (!file) { showToast('Vui lòng chọn file âm thanh BGM!', 'rose'); return; }
+
+            const audio = await readFileAsDataURL(file);
+            const bgmObj = { id: 'bgm_' + Date.now(), name, color, loop, audio };
+            bgms.push(bgmObj);
+            await dbPut('bgms', bgmObj);
+            activeBgmId = bgmObj.id;
+            document.getElementById('bgmForm').reset();
+            renderBgmBar();
+            renderBgmSettingsList();
+            showToast('Đã thêm BGM mới!', 'emerald');
+        });
+
+        async function deleteBgm(id) {
+            if (!canEdit()) { showToast('Chỉ Admin hoặc VIP mới xóa được BGM!', 'rose'); return; }
+            bgms = bgms.filter(b => b.id !== id);
+            await dbDelete('bgms', id);
+            if (activeBgmId === id) {
+                if (activeBgmEl) { activeBgmEl.pause(); activeBgmEl = null; }
+                activeBgmId = bgms[0] ? bgms[0].id : null;
+            }
+            renderBgmBar();
+            renderBgmSettingsList();
+            showToast('Đã xóa BGM!', 'emerald');
+        }
+
+        function onBgmSelectChange(id) {
+            activeBgmId = id;
+            if (activeBgmEl) {
+                activeBgmEl.pause();
+                activeBgmEl = null;
+                updateBgmPlayButton();
+            }
+        }
+
+        function toggleSelectedBgm() {
+            if (activeBgmEl && !activeBgmEl.paused) {
+                activeBgmEl.pause();
+                updateBgmPlayButton();
+                return;
+            }
+            const bgm = bgms.find(b => b.id === activeBgmId);
+            if (!bgm || !bgm.audio) {
+                showToast('BGM này chưa có file âm thanh!', 'rose');
+                return;
+            }
+            activeBgmEl = new Audio(bgm.audio);
+            activeBgmEl.loop = !!bgm.loop;
+            activeBgmEl.volume = bgmMuted ? 0 : bgmVolume;
+            activeBgmEl.onended = () => updateBgmPlayButton();
+            activeBgmEl.play().catch(() => {});
+            updateBgmPlayButton();
+        }
+
+        function toggleBgmMute() {
+            bgmMuted = !bgmMuted;
+            if (activeBgmEl) activeBgmEl.volume = bgmMuted ? 0 : bgmVolume;
+        }
+
+        function setBgmVolume(v) {
+            bgmVolume = parseFloat(v);
+            if (activeBgmEl && !bgmMuted) activeBgmEl.volume = bgmVolume;
+        }
+
+        /* =========================================================
+           7. ADMIN: XUẤT GÓI ĐÃ CHỌN & NẠP UPDATE.JSON
+        ========================================================= */
+        function triggerJsonDownload(payload, filename) {
+            const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        function exportUpdateJsonFile() {
+            if (currentRole !== 'admin') { showToast('Chỉ Admin mới được xuất dữ liệu!', 'rose'); return; }
+            const payload = {
+                version: '1.0',
+                exportedAt: new Date().toISOString(),
+                series: seriesList,
+                cards: cards,
+                bgms: bgms
+            };
+            triggerJsonDownload(payload, 'update.json');
+            showToast(`Đã xuất toàn bộ (${cards.length} thẻ, ${seriesList.length} series, ${bgms.length} BGM)!`, 'emerald');
+        }
+
+        function exportSelectedCardsFile() {
+            if (currentRole !== 'admin') return;
+            const chosenCards = cards.filter(c => selectedExportCardIds.has(c.id));
+            if (chosenCards.length === 0) {
+                showToast('Vui lòng chọn ít nhất 1 thẻ để xuất!', 'rose');
+                return;
+            }
+            const usedSeriesIds = new Set(chosenCards.map(c => c.seriesId));
+            const chosenSeries = seriesList.filter(s => usedSeriesIds.has(s.id));
+
+            const payload = {
+                version: '1.0',
+                type: 'selected_pack',
+                exportedAt: new Date().toISOString(),
+                series: chosenSeries,
+                cards: chosenCards,
+                bgms: []
+            };
+            const fileName = `goi_am_${chosenCards.length}_the.json`;
+            triggerJsonDownload(payload, fileName);
+            showToast(`Đã xuất đầy đủ ${chosenCards.length} thẻ ra file ${fileName}!`, 'emerald');
+            toggleSelectExportMode(false);
+        }
+
+        async function importUpdateJsonFile(event) {
+            const file = event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const data = JSON.parse(text);
+
+                let addedSeries = 0, addedCards = 0, addedBgms = 0;
+                const existingSeriesIds = new Set(seriesList.map(s => s.id));
+                const existingCardIds = new Set(cards.map(c => c.id));
+                const existingBgmIds = new Set(bgms.map(b => b.id));
+
+                if (Array.isArray(data.series)) {
+                    for (const s of data.series) {
+                        if (s && s.id && !existingSeriesIds.has(s.id)) {
+                            seriesList.push(s);
+                            existingSeriesIds.add(s.id);
+                            await dbPut('series', s);
+                            addedSeries++;
+                        }
+                    }
+                }
+                if (Array.isArray(data.cards)) {
+                    for (const c of data.cards) {
+                        if (c && c.id && !existingCardIds.has(c.id)) {
+                            cards.push(c);
+                            existingCardIds.add(c.id);
+                            await dbPut('cards', c);
+                            addedCards++;
+                        }
+                    }
+                }
+                if (Array.isArray(data.bgms)) {
+                    for (const b of data.bgms) {
+                        if (b && b.id && !existingBgmIds.has(b.id)) {
+                            bgms.push(b);
+                            existingBgmIds.add(b.id);
+                            await dbPut('bgms', b);
+                            addedBgms++;
+                        }
+                    }
+                }
+
+                seriesList = sortSeriesByFixedOrder(seriesList);
+                renderSeriesFilterBar();
+                renderCards();
+                renderBgmBar();
+                showToast(`Đã thêm mới: ${addedCards} thẻ, ${addedSeries} series, ${addedBgms} BGM (bỏ qua mục đã có)!`, 'emerald');
+            } catch (err) {
+                console.error(err);
+                showToast('File JSON không hợp lệ!', 'rose');
+            }
+        }
+
+        /* =========================================================
+           8. QUẢN LÝ SERIES PHIM (ADMIN & VIP)
+        ========================================================= */
+        function renderSeriesSettingsList() {
+            const list = document.getElementById('seriesSettingsList');
+            if (!list) return;
+            seriesList = sortSeriesByFixedOrder(seriesList);
+            list.innerHTML = seriesList.map(s => `
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-900 border border-white/10">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-3 h-3 rounded-full shrink-0" style="background:${s.color}"></span>
+                        <span class="text-xs sm:text-sm font-semibold text-white truncate">${s.name}</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400 shrink-0">${cards.filter(c => c.seriesId === s.id).length} thẻ</span>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('seriesForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!canEdit()) { showToast('Chỉ Admin hoặc VIP mới thêm được Series!', 'rose'); return; }
+            const name = document.getElementById('seriesNameInput').value.trim();
+            const color = document.getElementById('seriesColorInput').value;
+            if (!name) return;
+            const ser = {
+                id: 'ser_' + Date.now(),
+                name: name.charAt(0).toUpperCase() + name.slice(1),
+                color,
+                order: seriesList.length
+            };
+            seriesList.push(ser);
+            await dbPut('series', ser);
+            document.getElementById('seriesNameInput').value = '';
+            renderSeriesFilterBar();
+            renderSeriesSettingsList();
+            showToast(`Đã thêm Series ${ser.name}!`, 'emerald');
+        });
+
+        /* =========================================================
+           9. TẢI XUỐNG ÂM THANH (WAV / MP3 / DECADE 8.0)
+        ========================================================= */
+        function getExportFilename(card, type) {
+            const ext = selectedExportFormat === 'mp3' ? 'mp3' : 'wav';
+            if (selectedExportFormat === 'decade80') {
+                const code = (card.code && card.code.trim())
+                    ? card.code.trim()
+                    : ((card.name || 'audio').match(/^\d+/) || [card.name || 'audio'])[0];
+                return `${code}.${ext}`;
+            }
+            const safeName = (card.name || 'rider').replace(/[\\/:*?"<>|]/g, '').trim().replace(/\s+/g, '_');
+            const suffix = type === 'wait' ? '_standby' : '_henshin';
+            return `${safeName}${suffix}_${selectedSampleRate}Hz.${ext}`;
+        }
+
+        function updateDownloadModalUI() {
+            const fmtWav = document.getElementById('fmtWavBtn');
+            const fmtMp3 = document.getElementById('fmtMp3Btn');
+            const fmtDec = document.getElementById('fmtDecadeBtn');
+            const r22 = document.getElementById('rate22050Btn');
+            const r12 = document.getElementById('rate12000Btn');
+            const btnH = document.getElementById('btnDownloadHenshin');
+            const btnW = document.getElementById('btnDownloadWait');
+            const preview = document.getElementById('downloadFilenamePreview');
+
+            const activeFmtCls = 'py-2 rounded-xl text-xs sm:text-sm font-bold border border-cyan-400 bg-cyan-500/20 text-cyan-200 transition';
+            const idleFmtCls = 'py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-900 text-slate-400 hover:text-white transition';
+            if (fmtWav) fmtWav.className = selectedExportFormat === 'wav' ? activeFmtCls : idleFmtCls;
+            if (fmtMp3) fmtMp3.className = selectedExportFormat === 'mp3' ? activeFmtCls : idleFmtCls;
+            if (fmtDec) fmtDec.className = selectedExportFormat === 'decade80' ? 'py-2 rounded-xl text-xs sm:text-sm font-bold border border-fuchsia-400 bg-fuchsia-500/20 text-fuchsia-200 transition' : idleFmtCls;
+
+            const isDecade = selectedExportFormat === 'decade80';
+            if (r22) {
+                r22.disabled = isDecade;
+                r22.className = isDecade
+                    ? 'py-2 rounded-xl text-sm font-bold border border-slate-800 bg-slate-950 text-slate-600 cursor-not-allowed opacity-50'
+                    : (selectedSampleRate === 22050
+                        ? 'py-2 rounded-xl text-sm font-bold border border-pink-400 bg-pink-500/20 text-pink-200 transition'
+                        : 'py-2 rounded-xl text-sm font-bold border border-slate-700 bg-slate-900 text-slate-400 hover:text-white transition');
+            }
+            if (r12) {
+                r12.className = selectedSampleRate === 12000
+                    ? 'py-2 rounded-xl text-sm font-bold border border-pink-400 bg-pink-500/20 text-pink-200 transition'
+                    : 'py-2 rounded-xl text-sm font-bold border border-slate-700 bg-slate-900 text-slate-400 hover:text-white transition';
+            }
+
+            const extLabel = selectedExportFormat === 'mp3' ? '.mp3' : '.wav';
+            if (btnH) btnH.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4"></i> Tải âm Henshin (${extLabel})`;
+            if (btnW) btnW.innerHTML = `<i data-lucide="disc-3" class="w-4 h-4"></i> Tải âm chờ (${extLabel})`;
+            if (preview && downloadTargetCard) {
+                preview.textContent = `Tên file xuất: ${getExportFilename(downloadTargetCard, 'henshin')}`;
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function openDownloadModal(cardId) {
+            const card = cards.find(c => c.id === cardId);
+            if (!card) return;
+            downloadTargetCard = card;
+            const title = document.getElementById('downloadCardTitle');
+            if (title) title.textContent = card.name;
+            updateDownloadModalUI();
+            const m = document.getElementById('downloadAudioModal');
+            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        }
+
+        function closeDownloadModal() {
+            const m = document.getElementById('downloadAudioModal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+
+        function selectExportFormat(fmt) {
+            selectedExportFormat = fmt;
+            if (fmt === 'decade80') selectedSampleRate = 12000;
+            updateDownloadModalUI();
+        }
+
+        function selectSampleRate(rate) {
+            if (selectedExportFormat === 'decade80' && rate !== 12000) return;
+            selectedSampleRate = rate;
+            updateDownloadModalUI();
+        }
+
+        function audioBufferToWavBlob(buffer) {
+            const numChan = buffer.numberOfChannels;
+            const sampleRate = buffer.sampleRate;
+            const length = buffer.length * numChan * 2;
+            const ab = new ArrayBuffer(44 + length);
+            const view = new DataView(ab);
+            const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + length, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, numChan, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * numChan * 2, true);
+            view.setUint16(32, numChan * 2, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, 'data');
+            view.setUint32(40, length, true);
+            let offset = 44;
+            for (let i = 0; i < buffer.length; i++) {
+                for (let ch = 0; ch < numChan; ch++) {
+                    const s = Math.max(-1, Math.min(1, buffer.getChannelData(ch)[i]));
+                    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+                    offset += 2;
+                }
+            }
+            return new Blob([ab], { type: 'audio/wav' });
+        }
+
+        async function downloadCardAudio(type) {
+            if (!downloadTargetCard) return;
+            const src = type === 'wait' ? downloadTargetCard.waitAudio : downloadTargetCard.audio;
+            if (!src) {
+                showToast(`Thẻ này chưa có file âm thanh ${type === 'wait' ? 'chờ' : 'Henshin'}!`, 'rose');
+                return;
+            }
+            try {
+                const filename = getExportFilename(downloadTargetCard, type);
+                const resp = await fetch(src);
+                const arrBuf = await resp.arrayBuffer();
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const decoded = await ctx.decodeAudioData(arrBuf);
+                const offline = new OfflineAudioContext(1, Math.ceil(decoded.duration * selectedSampleRate), selectedSampleRate);
+                const source = offline.createBufferSource();
+                source.buffer = decoded;
+                source.connect(offline.destination);
+                source.start();
+                const rendered = await offline.startRendering();
+                const blob = audioBufferToWavBlob(rendered);
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                showToast(`Đã tải: ${filename}`, 'emerald');
+            } catch (err) {
+                console.error(err);
+                showToast('Không thể chuyển đổi file âm thanh!', 'rose');
+            }
+        }
+
+        /* =========================================================
+           10. MỞ / ĐÓNG MODAL CHUNG & KHỞI TẠO
+        ========================================================= */
+        function openCloudModal() {
+            const m = document.getElementById('cloudModal');
+            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+            const d = document.getElementById('deviceIdDisplay');
+            if (d) d.textContent = getDeviceId();
+        }
+        function closeCloudModal() {
+            const m = document.getElementById('cloudModal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+        function openSeriesModal() {
+            if (!canEdit()) { showToast('Chỉ Admin hoặc VIP mới quản lý được Series!', 'rose'); return; }
+            renderSeriesSettingsList();
+            const m = document.getElementById('seriesModal');
+            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        }
+        function closeSeriesModal() {
+            const m = document.getElementById('seriesModal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+
+        async function initApp() {
+            try {
+                await initDB();
+                seriesList = await dbGetAll('series');
+                cards = await dbGetAll('cards');
+                bgms = await dbGetAll('bgms');
+
+                if (seriesList.length === 0) {
+                    seriesList = DEFAULT_SERIES.map((s, idx) => ({ ...s, order: idx }));
+                    for (const s of seriesList) await dbPut('series', s);
+                } else {
+                    seriesList = sortSeriesByFixedOrder(seriesList);
+                }
+                if (cards.length === 0) {
+                    cards = [...SAMPLE_CARDS];
+                    for (const c of cards) await dbPut('cards', c);
+                }
+                if (bgms.length === 0) {
+                    bgms = [...SAMPLE_BGMS];
+                    for (const b of bgms) await dbPut('bgms', b);
+                }
+            } catch (err) {
+                console.error('Lỗi khởi tạo DB:', err);
+                seriesList = DEFAULT_SERIES.map((s, idx) => ({ ...s, order: idx }));
+                cards = [...SAMPLE_CARDS];
+                bgms = [...SAMPLE_BGMS];
+            }
+
+            if (seriesList.length > 0 && !selectedSeriesId) {
+                selectedSeriesId = seriesList[0].id;
+            }
+            const d = document.getElementById('deviceIdDisplay');
+            if (d) d.textContent = getDeviceId();
+
+            updateRoleUI();
+            renderSeriesFilterBar();
+            updateLockButtonUI();
+            renderCards();
+            renderBgmBar();
+            setupModalFolderDropZone();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
